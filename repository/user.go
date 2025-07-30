@@ -1,6 +1,13 @@
 package repository
 
-import "github.com/sepehr/mediahub/dto"
+import (
+	"errors"
+
+	"github.com/sepehr/mediahub/dto"
+	"github.com/sepehr/mediahub/pkg/constant"
+	"github.com/sepehr/mediahub/pkg/errs"
+	"gorm.io/gorm"
+)
 
 // CreateUser: ساخت کاربر جدید
 func (p PostgresDB) CreateUser(user *User) error {
@@ -11,38 +18,76 @@ func (p PostgresDB) CreateUser(user *User) error {
 func (p PostgresDB) GetAllUsers() ([]User, error) {
 	var users []User
 	err := p.DB.Find(&users).Error
-	return users, err
+	if err != nil {
+		return nil, errs.Internal(constant.Internal, err)
+	}
+
+	// اگر خالی بودن داده رو هم ارور بدونی:
+	if len(users) == 0 {
+		return []User{}, errs.NotFound(constant.NotFound, nil)
+	}
+
+	return users, nil
 }
 
-//GetUSerByEmail گرقتن یک کاربر بار Email
-func (p PostgresDB) GetUSerByEmail(email string) (*User, error) {
+// GetUSerByEmail گرقتن یک کاربر بار Email
+func (p PostgresDB) GetUserByEmail(email string) (*User, error) {
 	var user User
-	err := p.DB.Where("email = ?",email).First(&user).Error
-	return &user, err
+	err := p.DB.Where("email = ?", email).First(&user).Error
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, errs.Unauthorized("Email or password is incorrect", err)
+		}
+		return nil, errs.Internal(constant.Internal, err)
+	}
+
+	return &user, nil // ✅ هیچ اروری نیست پس err باید nil باشه
 }
 
 // GetUserByID: گرفتن یک کاربر با ID
 func (p PostgresDB) GetUserByID(id uint) (*User, error) {
 	var user User
 	err := p.DB.First(&user, id).Error
-	return &user, err
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, errs.NotFound(constant.NotFound, err)
+		}
+		return nil, errs.Internal(constant.Internal, err)
+	}
+	return &user, nil
 }
 
 // UpdateUser: ویرایش کاربر
 func (p PostgresDB) UpdateUser(id uint, user dto.UpdateReq) error {
-	// فقط name و email آپدیت میشه، پسورد دست نمی‌خوره
-	return p.DB.Model(&User{}).Where("id = ?", id).Updates(map[string]interface{}{
+	result := p.DB.Model(&User{}).Where("id = ?", id).Updates(map[string]interface{}{
 		"name":  user.Name,
 		"email": user.Email,
-	}).Error
+	})
+
+	if result.Error != nil {
+		return errs.Internal(constant.Internal, result.Error)
+	}
+
+	if result.RowsAffected == 0 {
+		return errs.NotFound(constant.NotFound, nil)
+	}
+
+	return nil
 }
 
 
 // DeleteUser: حذف کاربر
 func (p PostgresDB) DeleteUser(id uint) error {
-	//soft delete
-	//return p.DB.Delete(&User{}, id).Error
+    //result := p.DB.Delete(&User{}, id) // soft delete
+     result := p.DB.Unscoped().Delete(&User{}, id) // hard delete
 
-	// hard delete
-	 return p.DB.Unscoped().Delete(&User{}, id).Error
+    if result.Error != nil {
+        return errs.Internal(constant.Internal, result.Error)
+    }
+
+    if result.RowsAffected == 0 {
+        return errs.NotFound(constant.NotFound, nil)
+    }
+
+    return nil
 }

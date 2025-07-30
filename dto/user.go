@@ -18,6 +18,7 @@ type LoginRes struct {
 }
 
 type ProfileRes struct {
+	ID uint `json:"user_id"`
 	Name  string `json:"name"`
 	Email string `json:"email"`
 }

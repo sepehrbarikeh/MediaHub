@@ -1,8 +1,11 @@
 package handler
 
 import (
+	"errors"
+
 	"github.com/gofiber/fiber/v2"
 	"github.com/sepehr/mediahub/dto"
+	"github.com/sepehr/mediahub/pkg/errs"
 	"github.com/sepehr/mediahub/server/middleware"
 	"github.com/sepehr/mediahub/service"
 )
@@ -18,8 +21,9 @@ func New(userSvc service.Service) Handler {
 }
 
 func (h Handler) SetUserRoutes(app *fiber.App, authMiddleware middleware.AuthMiddleware) {
-	app.Post("auth/login", h.Login)
-	app.Post("auth/register", h.Register)
+	authGroup := app.Group("/auth")
+	authGroup.Post("/login", h.Login)
+	authGroup.Post("/register", h.Register)
 
 	userGroup := app.Group("/user")
 	userGroup.Use(authMiddleware.Authenticate())
@@ -39,6 +43,13 @@ func (h Handler) Login(c *fiber.Ctx) error {
 	}
 	res, err := h.userSvc.Login(user)
 	if err != nil {
+		var appErr *errs.AppError
+		if errors.As(err, &appErr) {
+			return c.Status(appErr.StatusCode).JSON(fiber.Map{
+				"error": appErr.Message,
+				"code":  appErr.Code,
+			})
+		}
 		return c.Status(401).JSON(fiber.Map{
 			"error": err.Error(),
 		})
@@ -56,6 +67,13 @@ func (h Handler) Register(c *fiber.Ctx) error {
 	}
 	err = h.userSvc.Register(user)
 	if err != nil {
+		var appErr *errs.AppError
+		if errors.As(err, &appErr) {
+			return c.Status(appErr.StatusCode).JSON(fiber.Map{
+				"error": appErr.Message,
+				"code":  appErr.Code,
+			})
+		}
 		return c.Status(401).JSON(fiber.Map{
 			"error": err.Error(),
 		})
@@ -74,6 +92,13 @@ func (h Handler) Profile(c *fiber.Ctx) error {
 	}
 	user, err := h.userSvc.Profile(userID)
 	if err != nil {
+		var appErr *errs.AppError
+		if errors.As(err, &appErr) {
+			return c.Status(appErr.StatusCode).JSON(fiber.Map{
+				"error": appErr.Message,
+				"code":  appErr.Code,
+			})
+		}
 		return c.Status(404).JSON(fiber.Map{
 			"error": err.Error(),
 		})
@@ -83,7 +108,7 @@ func (h Handler) Profile(c *fiber.Ctx) error {
 
 func (h Handler) Update(c *fiber.Ctx) error {
 	user := dto.UpdateReq{}
-	userId,ok := c.Locals("userID").(uint)
+	userId, ok := c.Locals("userID").(uint)
 	if !ok {
 		return c.Status(401).JSON(fiber.Map{
 			"error": "User not authenticated",
@@ -95,8 +120,15 @@ func (h Handler) Update(c *fiber.Ctx) error {
 			"error": "Invalid request body",
 		})
 	}
-	err = h.userSvc.UpdateUser(userId,user)
+	err = h.userSvc.UpdateUser(userId, user)
 	if err != nil {
+		var appErr *errs.AppError
+		if errors.As(err, &appErr) {
+			return c.Status(appErr.StatusCode).JSON(fiber.Map{
+				"error": appErr.Message,
+				"code":  appErr.Code,
+			})
+		}
 		return c.Status(400).JSON(fiber.Map{
 			"error": err.Error(),
 		})
@@ -107,7 +139,7 @@ func (h Handler) Update(c *fiber.Ctx) error {
 }
 
 func (h Handler) Delete(c *fiber.Ctx) error {
-	userID,ok := c.Locals("userID").(uint)
+	userID, ok := c.Locals("userID").(uint)
 	if !ok {
 		return c.Status(401).JSON(fiber.Map{
 			"error": "User not authenticated",
@@ -115,8 +147,15 @@ func (h Handler) Delete(c *fiber.Ctx) error {
 	}
 	err := h.userSvc.DeleteUser(userID)
 	if err != nil {
+		var appErr *errs.AppError
+		if errors.As(err, &appErr) {
+			return c.Status(appErr.StatusCode).JSON(fiber.Map{
+				"error": appErr.Message,
+				"code":  appErr.Code,
+			})
+		}
 		c.Status(400).JSON(fiber.Map{
-			"error":"bad request",
+			"error": "bad request",
 		})
 	}
 	return c.JSON(fiber.Map{
