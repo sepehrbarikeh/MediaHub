@@ -141,6 +141,16 @@ func (h Handler) Update(c *fiber.Ctx) error {
 			"error": "Invalid request body",
 		})
 	}
+	vErr := validator.ValidateUpdate(user)
+	if vErr != nil {
+		var appErr *errs.AppError
+		if errors.As(vErr, &appErr) {
+			return c.Status(appErr.StatusCode).JSON(fiber.Map{
+				"error": appErr.Message,
+				"code":  appErr.Code,
+			})
+		}
+	}
 	err = h.userSvc.UpdateUser(userId, user)
 	if err != nil {
 		var appErr *errs.AppError
