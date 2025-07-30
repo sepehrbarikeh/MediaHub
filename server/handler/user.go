@@ -1,0 +1,125 @@
+package handler
+
+import (
+	"github.com/gofiber/fiber/v2"
+	"github.com/sepehr/mediahub/dto"
+	"github.com/sepehr/mediahub/server/middleware"
+	"github.com/sepehr/mediahub/service"
+)
+
+type Handler struct {
+	userSvc service.Service
+}
+
+func New(userSvc service.Service) Handler {
+	return Handler{
+		userSvc: userSvc,
+	}
+}
+
+func (h Handler) SetUserRoutes(app *fiber.App, authMiddleware middleware.AuthMiddleware) {
+	app.Post("auth/login", h.Login)
+	app.Post("auth/register", h.Register)
+
+	userGroup := app.Group("/user")
+	userGroup.Use(authMiddleware.Authenticate())
+	userGroup.Get("/profile", h.Profile)
+	userGroup.Put("/update", h.Update)
+	userGroup.Delete("/delete", h.Delete)
+
+}
+
+func (h Handler) Login(c *fiber.Ctx) error {
+	user := dto.LoginReq{}
+	err := c.BodyParser(&user)
+	if err != nil {
+		return c.Status(400).JSON(fiber.Map{
+			"error": "Invalid request body",
+		})
+	}
+	res, err := h.userSvc.Login(user)
+	if err != nil {
+		return c.Status(401).JSON(fiber.Map{
+			"error": err.Error(),
+		})
+	}
+	return c.JSON(res)
+}
+
+func (h Handler) Register(c *fiber.Ctx) error {
+	user := dto.RegisterReq{}
+	err := c.BodyParser(&user)
+	if err != nil {
+		return c.Status(400).JSON(fiber.Map{
+			"error": "Invalid request body",
+		})
+	}
+	err = h.userSvc.Register(user)
+	if err != nil {
+		return c.Status(401).JSON(fiber.Map{
+			"error": err.Error(),
+		})
+	}
+	return c.Status(201).JSON(fiber.Map{
+		"message": "User registered successfully",
+	})
+}
+
+func (h Handler) Profile(c *fiber.Ctx) error {
+	userID, ok := c.Locals("userID").(uint)
+	if !ok {
+		return c.Status(401).JSON(fiber.Map{
+			"error": "User not authenticated",
+		})
+	}
+	user, err := h.userSvc.Profile(userID)
+	if err != nil {
+		return c.Status(404).JSON(fiber.Map{
+			"error": err.Error(),
+		})
+	}
+	return c.JSON(user)
+}
+
+func (h Handler) Update(c *fiber.Ctx) error {
+	user := dto.UpdateReq{}
+	userId,ok := c.Locals("userID").(uint)
+	if !ok {
+		return c.Status(401).JSON(fiber.Map{
+			"error": "User not authenticated",
+		})
+	}
+	err := c.BodyParser(&user)
+	if err != nil {
+		return c.Status(400).JSON(fiber.Map{
+			"error": "Invalid request body",
+		})
+	}
+	err = h.userSvc.UpdateUser(userId,user)
+	if err != nil {
+		return c.Status(400).JSON(fiber.Map{
+			"error": err.Error(),
+		})
+	}
+	return c.Status(200).JSON(fiber.Map{
+		"message": "user updated",
+	})
+}
+
+func (h Handler) Delete(c *fiber.Ctx) error {
+	userID,ok := c.Locals("userID").(uint)
+	if !ok {
+		return c.Status(401).JSON(fiber.Map{
+			"error": "User not authenticated",
+		})
+	}
+	err := h.userSvc.DeleteUser(userID)
+	if err != nil {
+		c.Status(400).JSON(fiber.Map{
+			"error":"bad request",
+		})
+	}
+	return c.JSON(fiber.Map{
+		"message": "user deleted",
+	})
+}

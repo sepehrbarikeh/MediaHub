@@ -1,0 +1,21 @@
+
+
+name: "Media Hub"
+version: 1.0
+
+
+server:
+  host: "localhost"
+  port: 4000
+
+
+db:
+  host: "localhost"
+  user: "postgres"
+  pass: "1234"
+  name: "mediahub"
+  port: 5432
+
+token:
+  secretkey: "secret_key"
+  expiretime: 60m

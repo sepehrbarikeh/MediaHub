@@ -1,0 +1,28 @@
+package dto
+
+type RegisterReq struct {
+	Name     string `json:"name"`
+	Email    string `json:"email"`
+	Password string `json:"password"`
+}
+
+type LoginReq struct {
+	Email    string `json:"email"`
+	Password string `json:"password"`
+}
+
+type LoginRes struct {
+	Name  string `json:"name"`
+	Email string `json:"email"`
+	Token string `json:"token"`
+}
+
+type ProfileRes struct {
+	Name  string `json:"name"`
+	Email string `json:"email"`
+}
+
+type UpdateReq struct {
+	Name  string `json:"name"`
+	Email string `json:"email"`
+}
