@@ -6,4 +6,5 @@ const (
 	Unauthorized = "Not authorized"
 	Forbidden = "Forbidden"
 	Internal = "Unexpected error"
+	Unprocessable = "Unprocessable Entity"
 )

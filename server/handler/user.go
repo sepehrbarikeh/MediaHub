@@ -8,6 +8,7 @@ import (
 	"github.com/sepehr/mediahub/pkg/errs"
 	"github.com/sepehr/mediahub/server/middleware"
 	"github.com/sepehr/mediahub/service"
+	"github.com/sepehr/mediahub/validator"
 )
 
 type Handler struct {
@@ -41,6 +42,16 @@ func (h Handler) Login(c *fiber.Ctx) error {
 			"error": "Invalid request body",
 		})
 	}
+	vErr := validator.ValidateLogin(user)
+	if vErr != nil {
+		var appErr *errs.AppError
+		if errors.As(vErr, &appErr) {
+			return c.Status(appErr.StatusCode).JSON(fiber.Map{
+				"error": appErr.Message,
+				"code":  appErr.Code,
+			})
+		}
+	}
 	res, err := h.userSvc.Login(user)
 	if err != nil {
 		var appErr *errs.AppError
@@ -64,6 +75,16 @@ func (h Handler) Register(c *fiber.Ctx) error {
 		return c.Status(400).JSON(fiber.Map{
 			"error": "Invalid request body",
 		})
+	}
+	vErr := validator.ValidateRegister(user)
+	if vErr != nil {
+		var appErr *errs.AppError
+		if errors.As(vErr, &appErr) {
+			return c.Status(appErr.StatusCode).JSON(fiber.Map{
+				"error": appErr.Message,
+				"code":  appErr.Code,
+			})
+		}
 	}
 	err = h.userSvc.Register(user)
 	if err != nil {

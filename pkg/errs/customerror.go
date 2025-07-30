@@ -51,3 +51,10 @@ func Internal(message string, err error) *AppError {
     return New("ERR_INTERNAL", message, 500, err)
 }
 
+func UnUnprocessable(message string, err error) *AppError {
+    return New("ERR_Unprocessable_Entity", message, 422, err)
+}
+
+func Conflict( message string, err error) *AppError {
+	return New("ERR_CONFLICT",message,409,err)
+}
