@@ -2,8 +2,6 @@ package repository
 
 
 import (
-	"time"
-
 	"gorm.io/gorm"
 )
 
@@ -22,7 +20,7 @@ type Media struct {
 	Description string
 	FileName    string
 	FilePath    string
-	FileType    string
+	MimeType    string
 	UserID      uint
-	UploadedAt  time.Time
+	//UploadedAt  time.Time
 }

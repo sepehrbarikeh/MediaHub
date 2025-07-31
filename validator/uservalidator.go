@@ -25,12 +25,12 @@ func ValidateRegister(req dto.RegisterReq) error {
 
 
 func ValidateLogin(req dto.LoginReq) error {
-	
+
 	if err := validation.ValidateStruct(&req,
 		validation.Field(&req.Email, validation.Required,is.Email),
 		validation.Field(&req.Password, validation.Required, validation.Match(regexp.MustCompile(`^[A-Za-z0-9@!#$%&*]{8,}$`))),
 	); err != nil {
-		fmt.Println(err)
+
 		return errs.UnUnprocessable(err.Error(),err)
 	}
 	return nil

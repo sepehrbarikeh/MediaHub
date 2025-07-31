@@ -18,7 +18,7 @@ func (p PostgresDB) CreateUser(user *User) error {
 		if pgErr, ok := err.(*pgconn.PgError); ok && pgErr.Code == "23505" {
 			return errs.Conflict("email is exist", err)
 		}
-		errs.Internal(constant.Internal, err)
+		return errs.Internal(constant.Internal, err)
 	}
 
 	return nil
@@ -69,10 +69,7 @@ func (p PostgresDB) GetUserByID(id uint) (*User, error) {
 
 // UpdateUser: ویرایش کاربر
 func (p PostgresDB) UpdateUser(id uint, user dto.UpdateReq) error {
-	result := p.DB.Model(&User{}).Where("id = ?", id).Updates(map[string]interface{}{
-		"name":  user.Name,
-		"email": user.Email,
-	})
+	result := p.DB.Model(&User{}).Where("id = ?", id).Updates(user)
 	if pgErr, ok := result.Error.(*pgconn.PgError); ok && pgErr.Code == "23505" {
 		return errs.Conflict("email is exist", result.Error)
 	}
@@ -90,8 +87,8 @@ func (p PostgresDB) UpdateUser(id uint, user dto.UpdateReq) error {
 
 // DeleteUser: حذف کاربر
 func (p PostgresDB) DeleteUser(id uint) error {
-	//result := p.DB.Delete(&User{}, id) // soft delete
-	result := p.DB.Unscoped().Delete(&User{}, id) // hard delete
+	result := p.DB.Delete(&User{}, id) // soft delete
+	//result := p.DB.Unscoped().Delete(&User{}, id) // hard delete
 
 	if result.Error != nil {
 		return errs.Internal(constant.Internal, result.Error)

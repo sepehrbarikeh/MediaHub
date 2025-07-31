@@ -1,0 +1,105 @@
+package mediahandler
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"time"
+
+	"github.com/gofiber/fiber/v2"
+	"github.com/sepehr/mediahub/dto"
+	"github.com/sepehr/mediahub/pkg/constant"
+	"github.com/sepehr/mediahub/pkg/errs"
+	"github.com/sepehr/mediahub/server/middleware"
+	"github.com/sepehr/mediahub/service/mediaservice"
+	"github.com/sepehr/mediahub/validator"
+)
+
+type Handler struct {
+	mediaSvc mediaservice.Service
+}
+
+func New(mediaSvc mediaservice.Service) Handler {
+	return Handler{
+		mediaSvc: mediaSvc,
+	}
+}
+func (h Handler) SetMediaRoutes(app *fiber.App, authMiddleware middleware.AuthMiddleware) {
+	mediaGroup := app.Group("/media", authMiddleware.Authenticate())
+
+	mediaGroup.Post("/", h.Upload)
+	mediaGroup.Post("/get-all", h.GetAll)
+	mediaGroup.Post("/:id/update", h.Update)
+	mediaGroup.Post("/:id/delete", h.Delete)
+}
+
+func (h Handler) Upload(c *fiber.Ctx) error {
+	userID := c.Locals("userID").(uint)
+	title := c.FormValue("title")
+	description := c.FormValue("description")
+
+	fileHeader, err := c.FormFile("file")
+	if err != nil {
+		return fiber.NewError(fiber.StatusBadRequest, constant.BadRequest)
+	}
+
+	fileName := fmt.Sprintf("%d_%s", time.Now().UnixNano(), fileHeader.Filename)
+
+	savePath := fmt.Sprintf("./uploads/%s", fileName)
+
+
+	req := dto.UploadMedia{
+		Title:       title,
+		Description: description,
+		FileName:    fileName,
+		FilePath:    savePath,
+		MimeType:    fileHeader.Header.Get("Content-Type"),
+	}
+
+	err = validator.FileValidate(req)
+	if err != nil {
+		return c.Status(fiber.StatusUnprocessableEntity).JSON(fiber.Map{
+			"error": err,
+		})
+	}
+
+
+	err = h.mediaSvc.UploadMedia(c.Context(), req, userID)
+	if err != nil {
+		var appErr *errs.AppError
+		if errors.As(err, &appErr) {
+			return c.Status(appErr.StatusCode).JSON(fiber.Map{
+				"error": appErr.Message,
+				"code":  appErr.Code,
+			})
+		}
+		return c.Status(400).JSON(fiber.Map{
+			"error": err.Error(),
+		})
+	}
+
+	uploadPath := "./uploads"
+
+	err = os.MkdirAll(uploadPath,os.ModePerm)
+	if err != nil {
+		return fiber.NewError(fiber.StatusInternalServerError, constant.Internal)
+	}
+
+	if err := c.SaveFile(fileHeader, savePath); err != nil {
+		return fiber.NewError(fiber.StatusInternalServerError, constant.Internal)
+	}
+
+	return c.SendStatus(fiber.StatusCreated)
+}
+
+func (h Handler) GetAll(c *fiber.Ctx) error {
+	return nil
+}
+
+func (h Handler) Update(c *fiber.Ctx) error {
+	return nil
+}
+
+func (h Handler) Delete(c *fiber.Ctx) error {
+	return nil
+}

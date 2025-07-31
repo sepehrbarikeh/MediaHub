@@ -1,13 +1,14 @@
 package main
 
 import (
-
-	"github.com/sepehr/mediahub/config"
 	"github.com/sepehr/mediahub/authentication"
+	"github.com/sepehr/mediahub/config"
 	"github.com/sepehr/mediahub/repository"
 	"github.com/sepehr/mediahub/server"
-	"github.com/sepehr/mediahub/server/handler"
-	"github.com/sepehr/mediahub/service"
+	"github.com/sepehr/mediahub/server/mediahandler"
+	"github.com/sepehr/mediahub/server/userhandler"
+	"github.com/sepehr/mediahub/service/mediaservice"
+	"github.com/sepehr/mediahub/service/userservice"
 )
 
 
@@ -25,9 +26,12 @@ func main()  {
 	db := repository.New(config.Db)
 	db.Migrate()
 
-	userSvc := service.New(db,authService)
-	userHandler := handler.New(userSvc)
+	userSvc := userservice.New(db,authService)
+	userHandler := userhandler.New(userSvc)
 
-	server := server.New(config.Server,userHandler,authService)
+	mediaSvc := mediaservice.New(&db)
+	mediaHandler := mediahandler.New(mediaSvc)
+
+	server := server.New(config.Server,userHandler,mediaHandler,authService)
 	server.Serve()
 }

@@ -1,21 +1,22 @@
-package handler
+package userhandler
 
 import (
 	"errors"
+	"fmt"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/sepehr/mediahub/dto"
 	"github.com/sepehr/mediahub/pkg/errs"
 	"github.com/sepehr/mediahub/server/middleware"
-	"github.com/sepehr/mediahub/service"
+	"github.com/sepehr/mediahub/service/userservice"
 	"github.com/sepehr/mediahub/validator"
 )
 
 type Handler struct {
-	userSvc service.Service
+	userSvc userservice.Service
 }
 
-func New(userSvc service.Service) Handler {
+func New(userSvc userservice.Service) Handler {
 	return Handler{
 		userSvc: userSvc,
 	}
@@ -76,6 +77,7 @@ func (h Handler) Register(c *fiber.Ctx) error {
 			"error": "Invalid request body",
 		})
 	}
+	fmt.Println(user)
 	vErr := validator.ValidateRegister(user)
 	if vErr != nil {
 		var appErr *errs.AppError
