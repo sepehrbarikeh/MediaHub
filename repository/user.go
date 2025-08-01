@@ -24,21 +24,6 @@ func (p PostgresDB) CreateUser(user *User) error {
 	return nil
 }
 
-// GetAllUsers: لیست تمام کاربران
-func (p PostgresDB) GetAllUsers() ([]User, error) {
-	var users []User
-	err := p.DB.Find(&users).Error
-	if err != nil {
-		return nil, errs.Internal(constant.Internal, err)
-	}
-
-	// اگر خالی بودن داده رو هم ارور بدونی:
-	if len(users) == 0 {
-		return []User{}, errs.NotFound(constant.NotFound, nil)
-	}
-
-	return users, nil
-}
 
 // GetUSerByEmail گرقتن یک کاربر بار Email
 func (p PostgresDB) GetUserByEmail(email string) (*User, error) {

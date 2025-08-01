@@ -13,7 +13,6 @@ import (
 
 type Repository interface {
 	CreateUser(user *repository.User) error
-	GetAllUsers() ([]repository.User, error)
 	GetUserByEmail(email string) (*repository.User, error)
 	GetUserByID(id uint) (*repository.User, error)
 	UpdateUser(id uint, user dto.UpdateReq) error 
@@ -92,10 +91,7 @@ func (s *Service) Profile(id uint) (dto.ProfileRes, error) {
 }
 
 func (s *Service) UpdateUser(id uint,user dto.UpdateReq) error {
-	err := s.repo.UpdateUser(id,dto.UpdateReq{
-		Name:  user.Name,
-		Email: user.Email,
-	})
+	err := s.repo.UpdateUser(id,user)
 	if err != nil {
 		return err
 	}
