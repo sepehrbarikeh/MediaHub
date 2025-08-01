@@ -1,6 +1,7 @@
 package main
 
 import (
+	
 	"github.com/sepehr/mediahub/authentication"
 	"github.com/sepehr/mediahub/config"
 	"github.com/sepehr/mediahub/repository"
@@ -19,6 +20,7 @@ func main()  {
 	if err != nil {
 		panic("config error")
 	}
+
 
 	authService := authentication.New(config.Token)
 

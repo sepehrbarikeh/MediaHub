@@ -1,6 +1,9 @@
 package dto
 
+
+
 type Media struct {
+	ID uint `json:"id"`
 	Title       string `json:"title"`
 	Description string `json:"description"`
 	FileName    string `json:"file_name"`
@@ -25,6 +28,12 @@ type UpdateMedia struct {
 	MimeType    string `json:"mime_type"`
 }
 
-type GetAll struct {
-	ListAll []Media `json:"list_all"`
-}
+// type MediaListItem struct {
+// 	ID          uint      `json:"id"`
+// 	Title       string    `json:"title"`
+// 	Description string    `json:"description"`
+// 	FileName    string    `json:"file_name"`
+// 	MimeType    string    `json:"mime_type"`
+// 	UploadedAt  time.Time `json:"uploaded_at"`
+// }
+

@@ -28,9 +28,9 @@ func (h Handler) SetMediaRoutes(app *fiber.App, authMiddleware middleware.AuthMi
 	mediaGroup := app.Group("/media", authMiddleware.Authenticate())
 
 	mediaGroup.Post("/", h.Upload)
-	mediaGroup.Post("/get-all", h.GetAll)
-	mediaGroup.Post("/:id/update", h.Update)
-	mediaGroup.Post("/:id/delete", h.Delete)
+	mediaGroup.Get("/get-all", h.GetAll)
+	mediaGroup.Put("/:id/update", h.Update)
+	mediaGroup.Delete("/:id/delete", h.Delete)
 }
 
 func (h Handler) Upload(c *fiber.Ctx) error {
@@ -47,7 +47,6 @@ func (h Handler) Upload(c *fiber.Ctx) error {
 
 	savePath := fmt.Sprintf("./uploads/%s", fileName)
 
-
 	req := dto.UploadMedia{
 		Title:       title,
 		Description: description,
@@ -62,7 +61,6 @@ func (h Handler) Upload(c *fiber.Ctx) error {
 			"error": err,
 		})
 	}
-
 
 	err = h.mediaSvc.UploadMedia(c.Context(), req, userID)
 	if err != nil {
@@ -80,7 +78,7 @@ func (h Handler) Upload(c *fiber.Ctx) error {
 
 	uploadPath := "./uploads"
 
-	err = os.MkdirAll(uploadPath,os.ModePerm)
+	err = os.MkdirAll(uploadPath, os.ModePerm)
 	if err != nil {
 		return fiber.NewError(fiber.StatusInternalServerError, constant.Internal)
 	}
@@ -93,13 +91,72 @@ func (h Handler) Upload(c *fiber.Ctx) error {
 }
 
 func (h Handler) GetAll(c *fiber.Ctx) error {
-	return nil
+	userID := c.Locals("userID").(uint)
+
+	media, err := h.mediaSvc.GetAll(c.Context(), userID)
+	if err != nil {
+		var appErr *errs.AppError
+		if errors.As(err, &appErr) {
+			return c.Status(appErr.StatusCode).JSON(fiber.Map{
+				"error": appErr.Message,
+				"code":  appErr.Code,
+			})
+		}
+		return c.Status(fiber.StatusBadRequest).JSON(constant.BadRequest)
+	}
+	return c.JSON(media)
 }
 
 func (h Handler) Update(c *fiber.Ctx) error {
-	return nil
+	id := c.Params("id")
+	userID := c.Locals("userID").(uint)
+	title := c.FormValue("title")
+	description := c.FormValue("description")
+	fileHeader, err := c.FormFile("file")
+	if err != nil {
+		return fiber.NewError(fiber.StatusBadRequest, constant.BadRequest)
+	}
+	fileName := fmt.Sprintf("%d_%s", time.Now().UnixNano(), fileHeader.Filename)
+	savePath := fmt.Sprintf("./uploads/%s", fileName)
+	err = h.mediaSvc.UpdateMedia(c.Context(), c, dto.UploadMedia{
+		Title:       title,
+		Description: description,
+		FileName:    fileName,
+		FilePath:    savePath,
+		MimeType:    fileHeader.Header.Get("Content-Type"),
+	}, fileHeader, id, userID)
+	if err != nil {
+		var appErr *errs.AppError
+		if errors.As(err, &appErr) {
+			return c.Status(appErr.StatusCode).JSON(fiber.Map{
+				"error": appErr.Message,
+				"code":  appErr.Code,
+			})
+		}
+		return c.Status(fiber.StatusBadRequest).JSON(constant.BadRequest)
+	}
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{
+		"message": "Media updated successfully",
+	})
 }
 
 func (h Handler) Delete(c *fiber.Ctx) error {
-	return nil
+	id := c.Params("id")
+	userID := c.Locals("userID").(uint)
+	err := h.mediaSvc.DeleteMedia(c.Context(), id, userID)
+	if err != nil {
+		var appErr *errs.AppError
+		if errors.As(err, &appErr) {
+			return c.Status(appErr.StatusCode).JSON(fiber.Map{
+				"error": appErr.Message,
+				"code":  appErr.Code,
+			})
+		}
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": err.Error(),
+		})
+	}
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{
+		"message": "Media deleted successfully",
+	})
 }

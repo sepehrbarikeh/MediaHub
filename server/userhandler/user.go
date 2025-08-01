@@ -2,7 +2,6 @@ package userhandler
 
 import (
 	"errors"
-	"fmt"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/sepehr/mediahub/dto"
@@ -77,7 +76,7 @@ func (h Handler) Register(c *fiber.Ctx) error {
 			"error": "Invalid request body",
 		})
 	}
-	fmt.Println(user)
+
 	vErr := validator.ValidateRegister(user)
 	if vErr != nil {
 		var appErr *errs.AppError

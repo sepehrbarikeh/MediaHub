@@ -87,6 +87,7 @@ func (s *Service) Profile(id uint) (dto.ProfileRes, error) {
 	return dto.ProfileRes{
 		Name:  user.Name,
 		Email: user.Email,
+		ID: user.ID,
 	}, nil
 }
 
