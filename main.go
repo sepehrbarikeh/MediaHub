@@ -1,6 +1,9 @@
 package main
 
 import (
+	"context"
+	"fmt"
+
 	"github.com/sepehr/mediahub/authentication"
 	"github.com/sepehr/mediahub/config"
 	"github.com/sepehr/mediahub/pkg/seeder"
@@ -40,6 +43,11 @@ func main() {
 
 	adminSvc := adminservice.New(db)
 	adminHandler := adminhandler.New(adminSvc,acl)
+
+	err = adminSvc.DeleteMedia(context.Background(),"5")
+	
+	fmt.Println(err)
+
 
 	server := server.New(config.Server, userHandler, mediaHandler, adminHandler, authService)
 	server.Serve()

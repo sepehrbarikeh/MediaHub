@@ -1,7 +1,15 @@
 package adminservice
 
 import (
+	"context"
+	"fmt"
+	"mime/multipart"
+	"os"
+
+	"github.com/gofiber/fiber/v2"
 	"github.com/sepehr/mediahub/dto"
+	"github.com/sepehr/mediahub/pkg/constant"
+	"github.com/sepehr/mediahub/pkg/errs"
 	"github.com/sepehr/mediahub/repository"
 )
 
@@ -10,7 +18,10 @@ type Repository interface {
 	GetUser(userID string) (*repository.User, error)
 	EditUser(userID string, user dto.UpdateReq) error
 	DeleteUser(id uint) error
-	ChangeRole(userID string,roleID uint ) error
+	ChangeRole(userID string, roleID uint) error
+	DeleteMediaAdmin(ctx context.Context, mediaID string) error
+	FineByIDAdmin(ctx context.Context, mediaID string) (dto.Media, error)
+	UpdateMediaAdmin(ctx context.Context, mediaID string, media dto.UpdateMedia) error
 }
 
 type Service struct {
@@ -38,16 +49,16 @@ func (s *Service) GetUser(userId string) (dto.ProfileRes, error) {
 		return dto.ProfileRes{}, err
 	}
 	newUser := dto.ProfileRes{
-		ID: user.ID,
-		Name: user.Name,
+		ID:    user.ID,
+		Name:  user.Name,
 		Email: user.Email,
 	}
 	return newUser, nil
 
 }
 
-func (s *Service) EditUser(userID string,user dto.UpdateReq) error {
-	err := s.repo.EditUser(userID,user)
+func (s *Service) EditUser(userID string, user dto.UpdateReq) error {
+	err := s.repo.EditUser(userID, user)
 	if err != nil {
 		return err
 	}
@@ -62,12 +73,51 @@ func (s *Service) DeleteUser(userID uint) error {
 	return nil
 }
 
-
-func (s *Service) ChangeRole(userID string,roleID uint) error {
-	err := s.repo.ChangeRole(userID,roleID)
+func (s *Service) ChangeRole(userID string, roleID uint) error {
+	err := s.repo.ChangeRole(userID, roleID)
 	if err != nil {
 		return err
 	}
 
+	return nil
+}
+
+func (s *Service) DeleteMedia(ctx context.Context, mediaID string) error {
+	fmt.Println(mediaID)
+	file, err := s.repo.FineByIDAdmin(ctx, mediaID)
+	if err != nil {
+		return err
+	}
+	err = s.repo.DeleteMediaAdmin(ctx, mediaID)
+	if err != nil {
+		return err
+	}
+	err = os.Remove(file.FilePath)
+	if err != nil {
+		return errs.Internal(constant.Internal, err)
+	}
+	return nil
+}
+
+func (s *Service) UpdateMedia(ctx context.Context, c *fiber.Ctx, media dto.UploadMedia, fileHeader *multipart.FileHeader, mediaID string) error {
+	newMedia := dto.UpdateMedia{
+		Title:       media.Title,
+		Description: media.Description,
+		FileName:    media.FileName,
+		FilePath:    media.FilePath,
+		MimeType:    media.MimeType,
+	}
+	lastFile, err := s.repo.FineByIDAdmin(ctx, mediaID)
+	if err != nil {
+		return err
+	}
+	os.Remove(lastFile.FilePath)
+	err = s.repo.UpdateMediaAdmin(ctx, mediaID, newMedia)
+	if err != nil {
+		return err
+	}
+	if err = c.SaveFile(fileHeader, newMedia.FilePath); err != nil {
+		return fiber.NewError(fiber.StatusInternalServerError, constant.Internal)
+	}
 	return nil
 }

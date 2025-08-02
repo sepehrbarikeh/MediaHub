@@ -34,7 +34,8 @@ func (h Handler) SetAdminRoutes(app *fiber.App, authMiddleware middleware.AuthMi
 	adminGroup.Put("/:id/update", h.acl.CheckPermission(constant.PermUserUpdate), h.UpdateUser)
 	adminGroup.Delete("/:id/delete", h.acl.CheckPermission(constant.PermUserDelete), h.DeleteUser)
 	adminGroup.Post("/:id/change-role", h.acl.CheckPermission(constant.PermUserRoleUpdate), h.ChangeRole)
-
+	adminGroup.Delete("/media/:id/delete",h.acl.CheckPermission(constant.PermMediaDelete),h.DeleteMedia)
+	adminGroup.Put("/media/:id/update",h.acl.CheckPermission(constant.PermMediaUpdate),h.UpdateMedia)
 }
 
 func (h Handler) AllUsers(c *fiber.Ctx) error {
