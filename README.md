@@ -555,7 +555,7 @@ SOFTWARE.
 
 ## 📞 تماس
 
-- **ایمیل**: support@mediahub.com
+- **ایمیل**: sepehr.frlncr@gmail.com
 - **GitHub**: [@sepehrbarikeh](https://github.com/sepehrbarikeh)
 - **وب‌سایت**: [sepehr](https://sepehr-nine.vercel.app/)
 
