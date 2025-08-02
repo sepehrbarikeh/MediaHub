@@ -12,6 +12,8 @@ type User struct {
     Name     string `json:"name"`
     Email    string `json:"email" gorm:"unique"`
     Password string `json:"-"`
+	RoleID uint
+	Role   Role
 }
 
 type Media struct {
@@ -23,4 +25,17 @@ type Media struct {
 	MimeType    string
 	UserID      uint
 	//UploadedAt  time.Time
+}
+
+type Permission struct {
+	gorm.Model
+	Name  string `gorm:"unique;not null"`
+	Roles []Role `gorm:"many2many:role_permissions"`
+}
+
+type Role struct {
+	gorm.Model
+	Name        string       `gorm:"unique;not null"`
+	Permissions []Permission `gorm:"many2many:role_permissions"`
+	Users       []User
 }

@@ -2,6 +2,7 @@ package adminhandler
 
 import (
 	"errors"
+	"fmt"
 	"strconv"
 
 	"github.com/gofiber/fiber/v2"
@@ -15,22 +16,25 @@ import (
 
 type Handler struct {
 	adminSvc adminservice.Service
+	acl      middleware.Middleware
 }
 
-func New(adminSvc adminservice.Service) Handler {
+func New(adminSvc adminservice.Service, acl middleware.Middleware) Handler {
 	return Handler{
 		adminSvc: adminSvc,
+		acl:      acl,
 	}
 }
 
 func (h Handler) SetAdminRoutes(app *fiber.App, authMiddleware middleware.AuthMiddleware) {
 	adminGroup := app.Group("/admin", authMiddleware.Authenticate())
 
-	adminGroup.Get("/", h.AllUsers)
-	adminGroup.Get("/:id", h.GetUser)
-	adminGroup.Put("/:id/update", h.UpdateUser)
-	adminGroup.Delete("/:id/delete", h.DeleteUser)
-	adminGroup.Post("/:id/change-role", h.ChangeRole)
+	adminGroup.Get("/", h.acl.CheckPermission(constant.PermUserList), h.AllUsers)
+	adminGroup.Get("/:id", h.acl.CheckPermission(constant.PermUserView), h.GetUser)
+	adminGroup.Put("/:id/update", h.acl.CheckPermission(constant.PermUserUpdate), h.UpdateUser)
+	adminGroup.Delete("/:id/delete", h.acl.CheckPermission(constant.PermUserDelete), h.DeleteUser)
+	adminGroup.Post("/:id/change-role", h.acl.CheckPermission(constant.PermUserRoleUpdate), h.ChangeRole)
+
 }
 
 func (h Handler) AllUsers(c *fiber.Ctx) error {
@@ -132,5 +136,26 @@ func (h Handler) DeleteUser(c *fiber.Ctx) error {
 }
 
 func (h Handler) ChangeRole(c *fiber.Ctx) error {
-	return nil
+	id := c.Params("id")
+	role := dto.ChangeRole{}
+	err := c.BodyParser(&role)
+	if err != nil {
+		c.Status(400).JSON(fiber.Map{
+			"error": "bad request",
+		})
+	}
+
+	fmt.Println(id,role)
+
+	err = h.adminSvc.ChangeRole(id, role.RoleID)
+	var appErr *errs.AppError
+	if errors.As(err, &appErr) {
+		return c.Status(appErr.StatusCode).JSON(fiber.Map{
+			"error": appErr.Message,
+			"code":  appErr.Code,
+		})
+	}
+	return c.JSON(fiber.Map{
+		"message": "user role updated",
+	})
 }

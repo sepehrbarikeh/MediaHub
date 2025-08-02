@@ -3,10 +3,12 @@ package main
 import (
 	"github.com/sepehr/mediahub/authentication"
 	"github.com/sepehr/mediahub/config"
+	"github.com/sepehr/mediahub/pkg/seeder"
 	"github.com/sepehr/mediahub/repository"
 	"github.com/sepehr/mediahub/server"
 	"github.com/sepehr/mediahub/server/adminhandler"
 	"github.com/sepehr/mediahub/server/mediahandler"
+	"github.com/sepehr/mediahub/server/middleware"
 	"github.com/sepehr/mediahub/server/userhandler"
 	"github.com/sepehr/mediahub/service/adminservice"
 	"github.com/sepehr/mediahub/service/mediaservice"
@@ -20,10 +22,15 @@ func main() {
 		panic("config error")
 	}
 
-	authService := authentication.New(config.Token)
+	
 
 	db := repository.New(config.Db)
 	db.Migrate()
+	seeder.SeedRolesAndPermissions(db.DB)
+
+	authService := authentication.New(config.Token)
+
+	acl := middleware.New(db)
 
 	userSvc := userservice.New(db, authService)
 	userHandler := userhandler.New(userSvc)
@@ -32,7 +39,7 @@ func main() {
 	mediaHandler := mediahandler.New(mediaSvc)
 
 	adminSvc := adminservice.New(db)
-	adminHandler := adminhandler.New(adminSvc)
+	adminHandler := adminhandler.New(adminSvc,acl)
 
 	server := server.New(config.Server, userHandler, mediaHandler, adminHandler, authService)
 	server.Serve()

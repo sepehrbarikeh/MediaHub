@@ -85,3 +85,11 @@ func (p PostgresDB) DeleteUser(id uint) error {
 
 	return nil
 }
+
+func (p PostgresDB) GetRoleByName(name string) (*Role, error) {
+	var role Role
+	if err := p.DB.Where("name = ?", name).First(&role).Error; err != nil {
+		return nil, err
+	}
+	return &role, nil
+}

@@ -10,6 +10,7 @@ type Repository interface {
 	GetUser(userID string) (*repository.User, error)
 	EditUser(userID string, user dto.UpdateReq) error
 	DeleteUser(id uint) error
+	ChangeRole(userID string,roleID uint ) error
 }
 
 type Service struct {
@@ -58,5 +59,15 @@ func (s *Service) DeleteUser(userID uint) error {
 	if err != nil {
 		return err
 	}
+	return nil
+}
+
+
+func (s *Service) ChangeRole(userID string,roleID uint) error {
+	err := s.repo.ChangeRole(userID,roleID)
+	if err != nil {
+		return err
+	}
+
 	return nil
 }

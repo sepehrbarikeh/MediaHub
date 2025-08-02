@@ -50,3 +50,16 @@ func (p PostgresDB) EditUser(userID string, user dto.UpdateReq) error {
 
 	return nil
 }
+
+func (p PostgresDB) ChangeRole(userID string,roleID uint) error {
+	result := p.DB.Model(&User{}).Where("id = ?",userID).Update("role_id",roleID)
+
+	if result.Error != nil {
+		return errs.Internal(constant.Internal, result.Error)
+	}
+
+	if result.RowsAffected == 0 {
+		return errs.NotFound(constant.NotFound, nil)
+	}
+	return nil
+}

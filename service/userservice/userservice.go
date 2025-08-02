@@ -17,6 +17,7 @@ type Repository interface {
 	GetUserByID(id uint) (*repository.User, error)
 	UpdateUser(id uint, user dto.UpdateReq) error 
 	DeleteUser(id uint) error
+	GetRoleByName(name string) (*repository.Role, error)
 }
 
 type Service struct {
@@ -33,25 +34,34 @@ func New(repo Repository,authService authentication.Token) Service {
 
 
 func (s *Service) Register(user dto.RegisterReq) error {
-	pass := []byte(user.Password)
-	hashedPass, err := bcrypt.GenerateFromPassword(pass, bcrypt.DefaultCost)
+	// گرفتن نقش پیش‌فرض "user"
+	userRole, err := s.repo.GetRoleByName("user")
+	if err != nil {
+		return errs.Internal("نقش پیش‌فرض یافت نشد", err)
+	}
+
+	// هش کردن پسورد
+	hashedPass, err := bcrypt.GenerateFromPassword([]byte(user.Password), bcrypt.DefaultCost)
 	if err != nil {
 		return errs.Internal("خطا در هش کردن پسورد", err)
 	}
 
+	// ساختن کاربر
 	createdUser := repository.User{
 		Name:     user.Name,
 		Email:    user.Email,
 		Password: string(hashedPass),
+		RoleID:   userRole.ID,
 	}
 
-	err = s.repo.CreateUser(&createdUser)
-	if err != nil {
-		return err // ارور از لایه ریپازیتوری میاد (که خودش با errs درست شده)
+	// ذخیره در دیتابیس
+	if err := s.repo.CreateUser(&createdUser); err != nil {
+		return err
 	}
 
 	return nil
 }
+
 
 
 func (s Service) Login(loginReq dto.LoginReq) (dto.LoginRes, error) {

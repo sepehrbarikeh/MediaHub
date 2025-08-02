@@ -27,3 +27,8 @@ type UpdateReq struct {
 	Name  string `json:"name"`
 	Email string `json:"email"`
 }
+
+
+type ChangeRole struct {
+	RoleID uint `json:"role_id"`
+}

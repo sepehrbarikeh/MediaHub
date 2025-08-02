@@ -7,4 +7,17 @@ const (
 	Forbidden = "Forbidden"
 	Internal = "Unexpected error"
 	Unprocessable = "Unprocessable Entity"
+	AccessDenied = "Access Denied"
 )
+
+
+const (
+	PermMediaCreate     = "media:create"
+	PermMediaDelete     = "media:delete"
+	PermUserList        = "user:list"
+	PermUserRoleUpdate  = "user:role:update"
+	PermUserView        = "user:view"
+	PermUserUpdate      = "user:update"
+	PermUserDelete      = "user:delete"
+)
+
