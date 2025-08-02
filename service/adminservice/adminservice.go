@@ -3,8 +3,10 @@ package adminservice
 import (
 	"context"
 	"fmt"
+	"log"
 	"mime/multipart"
 	"os"
+	"strconv"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/sepehr/mediahub/dto"
@@ -22,6 +24,7 @@ type Repository interface {
 	DeleteMediaAdmin(ctx context.Context, mediaID string) error
 	FineByIDAdmin(ctx context.Context, mediaID string) (dto.Media, error)
 	UpdateMediaAdmin(ctx context.Context, mediaID string, media dto.UpdateMedia) error
+	ListAll(ctx context.Context, userID uint) ([]dto.Media, error)
 }
 
 type Service struct {
@@ -69,6 +72,21 @@ func (s *Service) DeleteUser(userID uint) error {
 	err := s.repo.DeleteUser(userID)
 	if err != nil {
 		return err
+	}
+	file, err := s.repo.ListAll(context.Background(), userID)
+	if err != nil {
+		return nil
+	}
+	for _, f := range file {
+		strID := strconv.FormatUint(uint64(f.ID), 10)
+		err = s.repo.DeleteMediaAdmin(context.Background(), strID)
+		if err != nil {
+			log.Println("❌ deleteing user media from db error :", err)
+		}
+		err = os.Remove(f.FilePath)
+		if err != nil {
+			log.Println("❌ deleteing user media from storage error :", err)
+		}
 	}
 	return nil
 }

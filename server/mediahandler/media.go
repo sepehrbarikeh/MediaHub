@@ -160,3 +160,4 @@ func (h Handler) Delete(c *fiber.Ctx) error {
 		"message": "Media deleted successfully",
 	})
 }
+

@@ -1,8 +1,6 @@
 package main
 
 import (
-	"context"
-	"fmt"
 
 	"github.com/sepehr/mediahub/authentication"
 	"github.com/sepehr/mediahub/config"
@@ -35,18 +33,14 @@ func main() {
 
 	acl := middleware.New(db)
 
-	userSvc := userservice.New(db, authService)
+	userSvc := userservice.New(&db, authService)
 	userHandler := userhandler.New(userSvc)
 
 	mediaSvc := mediaservice.New(&db)
 	mediaHandler := mediahandler.New(mediaSvc)
 
-	adminSvc := adminservice.New(db)
+	adminSvc := adminservice.New(&db)
 	adminHandler := adminhandler.New(adminSvc,acl)
-
-	err = adminSvc.DeleteMedia(context.Background(),"5")
-	
-	fmt.Println(err)
 
 
 	server := server.New(config.Server, userHandler, mediaHandler, adminHandler, authService)

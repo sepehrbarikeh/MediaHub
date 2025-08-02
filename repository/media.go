@@ -36,6 +36,7 @@ func (p *PostgresDB) CreateMedia(ctx context.Context, media *dto.Media) error {
 func (p *PostgresDB) DeleteMedia(ctx context.Context,id string,userID uint) error {
 	result := p.DB.WithContext(ctx).Model(&Media{}).Where("id = ? AND user_id = ?", id, userID).Delete(&Media{})
 
+
 	if result.Error != nil {
 		return errs.Internal(constant.Internal, result.Error)
 	}

@@ -1,6 +1,10 @@
 package userservice
 
 import (
+	"context"
+	"log"
+	"os"
+	"strconv"
 
 	"github.com/sepehr/mediahub/authentication"
 	"github.com/sepehr/mediahub/dto"
@@ -18,6 +22,8 @@ type Repository interface {
 	UpdateUser(id uint, user dto.UpdateReq) error 
 	DeleteUser(id uint) error
 	GetRoleByName(name string) (*repository.Role, error)
+	ListAll(ctx context.Context,userID uint) ([]dto.Media, error)
+	DeleteMedia(ctx context.Context,id string,userID uint) error
 }
 
 type Service struct {
@@ -112,6 +118,21 @@ func (s *Service) DeleteUser(id uint) error {
 	err := s.repo.DeleteUser(id)
 	if err != nil {
 		return err
+	}
+	media ,err := s.repo.ListAll(context.Background(),id)
+	if err != nil {
+		return nil
+	}
+	for _, m := range media {
+		strID := strconv.FormatUint(uint64(m.ID), 10) // تبدیل به uint64 اجباریه
+		err = s.repo.DeleteMedia(context.Background(),strID,id)
+		if err != nil {
+			log.Println("❌ deleteing user media from db error :",err)
+		}
+		err = os.Remove(m.FilePath)
+		if err != nil {
+			log.Println("❌ deleteing user media from storage error :",err)
+		}
 	}
 	return nil
 }
