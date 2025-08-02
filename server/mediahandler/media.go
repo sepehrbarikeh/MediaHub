@@ -31,6 +31,7 @@ func (h Handler) SetMediaRoutes(app *fiber.App, authMiddleware middleware.AuthMi
 	mediaGroup.Get("/get-all", h.GetAll)
 	mediaGroup.Put("/:id/update", h.Update)
 	mediaGroup.Delete("/:id/delete", h.Delete)
+	mediaGroup.Get("/:id/download", h.Download)
 }
 
 func (h Handler) Upload(c *fiber.Ctx) error {
@@ -161,3 +162,24 @@ func (h Handler) Delete(c *fiber.Ctx) error {
 	})
 }
 
+func (h Handler) Download(c *fiber.Ctx) error {
+	medID := c.Params("id")
+	userID := c.Locals("userID").(uint)
+
+	file, err := h.mediaSvc.Download(c.Context(), medID, userID)
+
+	if err != nil {
+		var appErr *errs.AppError
+		if errors.As(err, &appErr) {
+			return c.Status(appErr.StatusCode).JSON(fiber.Map{
+				"error": appErr.Message,
+				"code":  appErr.Code,
+			})
+		}
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": err.Error(),
+		}) 
+	}
+
+	return c.SendFile(file.FilePath)
+}

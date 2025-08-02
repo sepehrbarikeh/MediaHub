@@ -32,3 +32,7 @@ type UpdateReq struct {
 type ChangeRole struct {
 	RoleID uint `json:"role_id"`
 }
+
+type ActiveUser struct {
+	Count int64 `json:"count"`
+}

@@ -68,7 +68,7 @@ func (p PostgresDB) ChangeRole(userID string, roleID uint) error {
 func (p PostgresDB) FineByIDAdmin(ctx context.Context, mediaID string) (dto.Media, error) {
 	var media dto.Media
 
-	err := p.DB.WithContext(ctx).Where("id = ?",mediaID).First(&media).Error
+	err := p.DB.WithContext(ctx).Where("id = ?", mediaID).First(&media).Error
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return dto.Media{}, errs.NotFound(constant.NotFound, err)
@@ -78,9 +78,7 @@ func (p PostgresDB) FineByIDAdmin(ctx context.Context, mediaID string) (dto.Medi
 	return media, nil
 }
 
-
 func (p PostgresDB) DeleteMediaAdmin(ctx context.Context, mediaID string) error {
-
 
 	result := p.DB.WithContext(ctx).Model(&Media{}).Where("id = ?", mediaID).Delete(&Media{})
 
@@ -91,16 +89,16 @@ func (p PostgresDB) DeleteMediaAdmin(ctx context.Context, mediaID string) error 
 	if result.RowsAffected == 0 {
 		return errs.NotFound(constant.NotFound, nil)
 	}
-	return  nil
+	return nil
 }
 
 func (p PostgresDB) UpdateMediaAdmin(ctx context.Context, mediaID string, media dto.UpdateMedia) error {
 	newMedia := Media{
-		Title: media.Title,
+		Title:       media.Title,
 		Description: media.Description,
-		FileName: media.FileName,
-		FilePath: media.FilePath,
-		MimeType: media.MimeType,
+		FileName:    media.FileName,
+		FilePath:    media.FilePath,
+		MimeType:    media.MimeType,
 	}
 	result := p.DB.WithContext(ctx).Model(&Media{}).Where("id = ?", mediaID).Updates(newMedia)
 	if result.RowsAffected == 0 {
@@ -111,7 +109,7 @@ func (p PostgresDB) UpdateMediaAdmin(ctx context.Context, mediaID string, media 
 	}
 
 	if result.RowsAffected == 0 {
-		return  errs.NotFound(constant.NotFound, nil)
+		return errs.NotFound(constant.NotFound, nil)
 	}
 
 	return nil

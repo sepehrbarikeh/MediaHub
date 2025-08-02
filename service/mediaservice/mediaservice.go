@@ -94,3 +94,11 @@ func (s *Service) GetAll(ctx context.Context, userID uint) ([]dto.Media, error) 
 
 	return media,nil
 }
+
+func (s *Service) Download(ctx context.Context,medID string,userID uint) (dto.Media,error) {
+	file,err := s.repo.FindByID(ctx,medID,userID)
+	if err != nil {
+		return dto.Media{},err
+	}
+	return *file,nil
+}

@@ -12,6 +12,9 @@ import (
 
 // CreateUser: ساخت کاربر جدید
 func (p PostgresDB) CreateUser(user *User) error {
+
+	p.DB.Table("users")
+
 	err := p.DB.Create(user).Error
 	if err != nil {
 		// ✅ هندل conflict (تکراری بودن ایمیل)
