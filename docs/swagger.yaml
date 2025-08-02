@@ -1,0 +1,738 @@
+basePath: /
+definitions:
+  dto.ChangeRole:
+    properties:
+      role_id:
+        type: integer
+    type: object
+  dto.LoginReq:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    type: object
+  dto.LoginRes:
+    properties:
+      email:
+        type: string
+      name:
+        type: string
+      token:
+        type: string
+    type: object
+  dto.Media:
+    properties:
+      description:
+        type: string
+      file_name:
+        type: string
+      file_path:
+        type: string
+      file_type:
+        type: string
+      id:
+        type: integer
+      title:
+        type: string
+      user_id:
+        type: integer
+    type: object
+  dto.ProfileRes:
+    properties:
+      email:
+        type: string
+      name:
+        type: string
+      user_id:
+        type: integer
+    type: object
+  dto.RegisterReq:
+    properties:
+      email:
+        type: string
+      name:
+        type: string
+      password:
+        type: string
+    type: object
+  dto.UpdateReq:
+    properties:
+      email:
+        type: string
+      name:
+        type: string
+    type: object
+  dto.User:
+    properties:
+      email:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+      role:
+        type: string
+    type: object
+host: localhost:4000
+info:
+  contact:
+    email: support@swagger.io
+    name: API Support
+    url: http://www.swagger.io/support
+  description: این API برای مدیریت کاربران و فایل‌های مدیا با سیستم احراز هویت JWT
+    است
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: MediaHub API
+  version: "1.0"
+paths:
+  /admin/:
+    get:
+      consumes:
+      - application/json
+      description: دریافت لیست تمام کاربران (نیاز به مجوز user:list)
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.User'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: لیست همه کاربران
+      tags:
+      - Admin
+  /admin/{id}:
+    get:
+      consumes:
+      - application/json
+      description: مشاهده اطلاعات کاربر خاص (نیاز به مجوز user:view)
+      parameters:
+      - description: شناسه کاربر
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.User'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: مشاهده کاربر
+      tags:
+      - Admin
+  /admin/{id}/change-role:
+    post:
+      consumes:
+      - application/json
+      description: تغییر نقش کاربر (نیاز به مجوز user:role:update)
+      parameters:
+      - description: شناسه کاربر
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: شناسه نقش جدید
+        in: body
+        name: role
+        required: true
+        schema:
+          $ref: '#/definitions/dto.ChangeRole'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: تغییر نقش کاربر
+      tags:
+      - Admin
+  /admin/{id}/delete:
+    delete:
+      consumes:
+      - application/json
+      description: حذف کاربر (نیاز به مجوز user:delete)
+      parameters:
+      - description: شناسه کاربر
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: حذف کاربر
+      tags:
+      - Admin
+  /admin/{id}/update:
+    put:
+      consumes:
+      - application/json
+      description: ویرایش اطلاعات کاربر (نیاز به مجوز user:update)
+      parameters:
+      - description: شناسه کاربر
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: اطلاعات ویرایش
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: ویرایش کاربر
+      tags:
+      - Admin
+  /admin/media/{id}/delete:
+    delete:
+      consumes:
+      - application/json
+      description: حذف فایل مدیا توسط ادمین (نیاز به مجوز media:delete)
+      parameters:
+      - description: شناسه فایل
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: حذف فایل (ادمین)
+      tags:
+      - Admin Media
+  /admin/media/{id}/update:
+    put:
+      consumes:
+      - multipart/form-data
+      description: ویرایش فایل مدیا توسط ادمین (نیاز به مجوز media:update)
+      parameters:
+      - description: شناسه فایل
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: عنوان فایل
+        in: formData
+        name: title
+        required: true
+        type: string
+      - description: توضیحات فایل
+        in: formData
+        name: description
+        type: string
+      - description: فایل
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties: true
+            type: object
+        "422":
+          description: Unprocessable Entity
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: ویرایش فایل (ادمین)
+      tags:
+      - Admin Media
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: ورود کاربر با ایمیل و رمز عبور
+      parameters:
+      - description: اطلاعات ورود
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/dto.LoginReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.LoginRes'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: ورود کاربر
+      tags:
+      - Authentication
+  /auth/register:
+    post:
+      consumes:
+      - application/json
+      description: ثبت‌نام کاربر جدید
+      parameters:
+      - description: اطلاعات ثبت‌نام
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/dto.RegisterReq'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+      summary: ثبت‌نام کاربر
+      tags:
+      - Authentication
+  /media/:
+    post:
+      consumes:
+      - multipart/form-data
+      description: آپلود فایل مدیا
+      parameters:
+      - description: عنوان فایل
+        in: formData
+        name: title
+        required: true
+        type: string
+      - description: توضیحات فایل
+        in: formData
+        name: description
+        type: string
+      - description: فایل
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+        "422":
+          description: Unprocessable Entity
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: آپلود فایل
+      tags:
+      - Media
+  /media/{id}/delete:
+    delete:
+      consumes:
+      - application/json
+      description: حذف فایل مدیا
+      parameters:
+      - description: شناسه فایل
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: حذف فایل
+      tags:
+      - Media
+  /media/{id}/download:
+    get:
+      consumes:
+      - application/json
+      description: دانلود فایل مدیا
+      parameters:
+      - description: شناسه فایل
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: دانلود فایل
+      tags:
+      - Media
+  /media/{id}/update:
+    put:
+      consumes:
+      - multipart/form-data
+      description: ویرایش اطلاعات فایل مدیا
+      parameters:
+      - description: شناسه فایل
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: عنوان فایل
+        in: formData
+        name: title
+        required: true
+        type: string
+      - description: توضیحات فایل
+        in: formData
+        name: description
+        type: string
+      - description: فایل
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: ویرایش فایل
+      tags:
+      - Media
+  /media/get-all:
+    get:
+      consumes:
+      - application/json
+      description: دریافت لیست تمام فایل‌های کاربر
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.Media'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: لیست فایل‌ها
+      tags:
+      - Media
+  /user/delete:
+    delete:
+      consumes:
+      - application/json
+      description: حذف حساب کاربری
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: حذف کاربر
+      tags:
+      - User
+  /user/profile:
+    get:
+      consumes:
+      - application/json
+      description: مشاهده اطلاعات پروفایل کاربر
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.ProfileRes'
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: مشاهده پروفایل
+      tags:
+      - User
+  /user/update:
+    put:
+      consumes:
+      - application/json
+      description: ویرایش اطلاعات پروفایل کاربر
+      parameters:
+      - description: اطلاعات ویرایش
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: ویرایش پروفایل
+      tags:
+      - User
+securityDefinitions:
+  BearerAuth:
+    description: Type "Bearer" followed by a space and JWT token.
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

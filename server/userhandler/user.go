@@ -34,6 +34,16 @@ func (h Handler) SetUserRoutes(app *fiber.App, authMiddleware middleware.AuthMid
 
 }
 
+// @Summary ورود کاربر
+// @Description ورود کاربر با ایمیل و رمز عبور
+// @Tags Authentication
+// @Accept json
+// @Produce json
+// @Param user body dto.LoginReq true "اطلاعات ورود"
+// @Success 200 {object} dto.LoginRes
+// @Failure 400 {object} map[string]interface{}
+// @Failure 401 {object} map[string]interface{}
+// @Router /auth/login [post]
 func (h Handler) Login(c *fiber.Ctx) error {
 	user := dto.LoginReq{}
 	err := c.BodyParser(&user)
@@ -68,6 +78,15 @@ func (h Handler) Login(c *fiber.Ctx) error {
 	return c.JSON(res)
 }
 
+// @Summary ثبت‌نام کاربر
+// @Description ثبت‌نام کاربر جدید
+// @Tags Authentication
+// @Accept json
+// @Produce json
+// @Param user body dto.RegisterReq true "اطلاعات ثبت‌نام"
+// @Success 201 {object} map[string]interface{}
+// @Failure 400 {object} map[string]interface{}
+// @Router /auth/register [post]
 func (h Handler) Register(c *fiber.Ctx) error {
 	user := dto.RegisterReq{}
 	err := c.BodyParser(&user)
@@ -105,6 +124,16 @@ func (h Handler) Register(c *fiber.Ctx) error {
 	})
 }
 
+// @Summary مشاهده پروفایل
+// @Description مشاهده اطلاعات پروفایل کاربر
+// @Tags User
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {object} dto.ProfileRes
+// @Failure 401 {object} map[string]interface{}
+// @Failure 404 {object} map[string]interface{}
+// @Router /user/profile [get]
 func (h Handler) Profile(c *fiber.Ctx) error {
 	userID, ok := c.Locals("userID").(uint)
 	if !ok {
@@ -128,6 +157,17 @@ func (h Handler) Profile(c *fiber.Ctx) error {
 	return c.JSON(user)
 }
 
+// @Summary ویرایش پروفایل
+// @Description ویرایش اطلاعات پروفایل کاربر
+// @Tags User
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param user body dto.UpdateReq true "اطلاعات ویرایش"
+// @Success 200 {object} map[string]interface{}
+// @Failure 400 {object} map[string]interface{}
+// @Failure 401 {object} map[string]interface{}
+// @Router /user/update [put]
 func (h Handler) Update(c *fiber.Ctx) error {
 	user := dto.UpdateReq{}
 	userId, ok := c.Locals("userID").(uint)
@@ -170,6 +210,16 @@ func (h Handler) Update(c *fiber.Ctx) error {
 	})
 }
 
+// @Summary حذف کاربر
+// @Description حذف حساب کاربری
+// @Tags User
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {object} map[string]interface{}
+// @Failure 400 {object} map[string]interface{}
+// @Failure 401 {object} map[string]interface{}
+// @Router /user/delete [delete]
 func (h Handler) Delete(c *fiber.Ctx) error {
 	userID, ok := c.Locals("userID").(uint)
 	if !ok {

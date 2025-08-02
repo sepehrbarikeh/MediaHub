@@ -1,48 +1,235 @@
-# MediaHub API
+# 🎬 MediaHub API
 
-این پروژه یک API برای مدیریت کاربران با سیستم احراز هویت JWT است.
+<div align="center">
 
-## توابع مربوط به توکن
+![Go](https://img.shields.io/badge/Go-1.24.2+-00ADD8?style=for-the-badge&logo=go&logoColor=white)
+![Fiber](https://img.shields.io/badge/Fiber-2.52.9-000000?style=for-the-badge&logo=fiber&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15+-336791?style=for-the-badge&logo=postgresql&logoColor=white)
+![GORM](https://img.shields.io/badge/GORM-1.30.1-000000?style=for-the-badge&logo=go&logoColor=white)
+![JWT](https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)
 
-### 1. تولید توکن (GenerateJWT)
-- **مکان**: `authentication/authservice.go`
-- **تابع**: `GenerateJWT(userID int64) (string, error)`
-- **استفاده**: در سرویس لاگین برای تولید توکن JWT
+**یک سیستم مدیریت مدیا کامل با احراز هویت JWT و کنترل دسترسی مبتنی بر نقش**
 
-### 2. اعتبارسنجی توکن (ValidateJWT)
-- **مکان**: `authentication/authservice.go`
-- **تابع**: `ValidateJWT(tokenString string) (*Claims, error)`
-- **استفاده**: در middleware برای اعتبارسنجی توکن‌های ارسالی
+[📚 مستندات API](#-مستندات-api) • [🚀 نصب و راه‌اندازی](#-نصب-و-راهاندازی) • [🔐 امنیت](#-امنیت) • [📋 API Endpoints](#-api-endpoints) • [🏗️ معماری](#️-معماری)
 
-## API Endpoints
+</div>
 
-### Public Routes (بدون نیاز به توکن)
+---
 
-#### 1. ثبت‌نام کاربر
+## 📖 فهرست مطالب
+
+- [🎯 ویژگی‌ها](#-ویژگیها)
+- [📚 مستندات API](#-مستندات-api)
+- [🚀 نصب و راه‌اندازی](#-نصب-و-راهاندازی)
+- [🔐 امنیت](#-امنیت)
+- [📋 API Endpoints](#-api-endpoints)
+- [🏗️ معماری](#️-معماری)
+- [🛠️ تکنولوژی‌ها](#️-تکنولوژیها)
+- [📁 ساختار پروژه](#-ساختار-پروژه)
+- [🧪 تست](#-تست)
+- [📝 تغییرات](#-تغییرات)
+- [🤝 مشارکت](#-مشارکت)
+- [📄 لایسنس](#-لایسنس)
+
+---
+
+## 🎯 ویژگی‌ها
+
+### ✅ **احراز هویت و مجوزدهی**
+- **JWT Authentication** با توکن‌های امن
+- **Role-Based Access Control (RBAC)** 
+- **Permission-based Authorization**
+- **Password Hashing** با bcrypt
+
+### 📁 **مدیریت فایل**
+- **آپلود فایل** با validation
+- **دانلود فایل** امن
+- **ویرایش و حذف** فایل‌ها
+- **مدیریت metadata** فایل‌ها
+
+### 👥 **مدیریت کاربران**
+- **ثبت‌نام و ورود** کاربران
+- **مدیریت پروفایل** 
+- **سیستم نقش‌ها** (Admin, User)
+- **کنترل دسترسی** پیشرفته
+
+### 🛡️ **امنیت پیشرفته**
+- **CORS Protection**
+- **Input Validation**
+- **Error Handling** امن
+- **Rate Limiting** (قابل اضافه)
+
+### 📊 **مستندات کامل**
+- **Swagger UI** تعاملی
+- **API Documentation** کامل
+- **Code Comments** فارسی
+- **README** جامع
+
+---
+
+## 📚 مستندات API
+
+پس از اجرای سرور، می‌توانید مستندات کامل API را در آدرس زیر مشاهده کنید:
+
+```
+http://localhost:4000/swagger/
+```
+
+### 🌟 **ویژگی‌های Swagger:**
+- ✅ **مستندات کامل** تمام endpoint ها
+- ✅ **تست مستقیم API** از طریق UI
+- ✅ **نمایش پارامترها** و پاسخ‌ها
+- ✅ **احراز هویت JWT** در Swagger
+- ✅ **دسته‌بندی endpoint ها** (Authentication, User, Media, Admin)
+
+---
+
+## 🚀 نصب و راه‌اندازی
+
+### پیش‌نیازها
+
+- **Go** 1.24.2 یا بالاتر
+- **PostgreSQL** 15 یا بالاتر
+- **Git**
+
+### 1️⃣ **کلون کردن پروژه**
+
+```bash
+git clone https://github.com/yourusername/mediahub.git
+cd mediahub
+```
+
+### 2️⃣ **نصب Dependencies**
+
+```bash
+go mod tidy
+```
+
+### 3️⃣ **تنظیم دیتابیس**
+
+```bash
+# ایجاد دیتابیس PostgreSQL
+createdb mediahub
+
+# یا با psql
+psql -U postgres
+CREATE DATABASE mediahub;
+```
+
+### 4️⃣ **تنظیم فایل کانفیگ**
+
+فایل `config.yml` را ویرایش کنید:
+
+```yaml
+name: "MediaHub"
+version: 1.0
+
+server:
+  host: "localhost"
+  port: 4000
+
+db:
+  host: "localhost"
+  user: "postgres"
+  pass: "your_password"
+  name: "mediahub"
+  port: 5432
+
+token:
+  secretkey: "your_secret_key_here"
+  expiretime: 60m
+```
+
+### 5️⃣ **اجرای پروژه**
+
+```bash
+# Build پروژه
+go build -o mediahub main.go
+
+# اجرای سرور
+./mediahub
+```
+
+### 6️⃣ **تست نصب**
+
+```bash
+# تست اتصال به سرور
+curl http://localhost:4000/swagger/
+
+# تست API
+curl -X POST http://localhost:4000/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Test User","email":"test@example.com","password":"123456"}'
+```
+
+---
+
+## 🔐 امنیت
+
+### 🔑 **JWT Authentication**
+
+```go
+// تولید توکن
+token, err := authService.GenerateJWT(userID)
+
+// اعتبارسنجی توکن
+claims, err := authService.ValidateJWT(tokenString)
+```
+
+### 👥 **Role-Based Access Control**
+
+| نقش | مجوزها |
+|-----|--------|
+| **Admin** | تمام مجوزها |
+| **User** | `media:create` |
+
+### 🛡️ **مجوزهای امنیتی**
+
+```go
+// بررسی مجوز
+@Security BearerAuth
+@Param permission string "user:list"
+```
+
+### 🔒 **Password Security**
+
+```go
+// هش کردن پسورد
+hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+
+// مقایسه پسورد
+err := bcrypt.CompareHashAndPassword(hashedPassword, []byte(password))
+```
+
+---
+
+## 📋 API Endpoints
+
+### 🔓 **Public Routes (بدون نیاز به توکن)**
+
+#### ثبت‌نام کاربر
 ```http
-POST /user/register
+POST /auth/register
 Content-Type: application/json
 
 {
   "name": "نام کاربر",
-  "email": "user@example.com",
+  "email": "user@example.com", 
   "password": "رمز عبور"
 }
 ```
 
-#### 2. ورود کاربر
+#### ورود کاربر
 ```http
-POST /user/login
+POST /auth/login
 Content-Type: application/json
 
 {
   "email": "user@example.com",
   "password": "رمز عبور"
 }
-```
 
-**پاسخ موفق**:
-```json
+# پاسخ موفق
 {
   "name": "نام کاربر",
   "email": "user@example.com",
@@ -50,81 +237,334 @@ Content-Type: application/json
 }
 ```
 
-### Protected Routes (نیاز به توکن)
+### 🔐 **Protected Routes (نیاز به توکن)**
 
-برای دسترسی به این endpoint ها، باید توکن JWT را در header ارسال کنید:
+برای دسترسی به این endpoint ها، توکن JWT را در header ارسال کنید:
 
 ```http
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 ```
 
-#### 3. مشاهده پروفایل
-```http
-GET /user/profile
-Authorization: Bearer <token>
+#### 👤 **مدیریت کاربر**
+
+| متد | Endpoint | توضیح |
+|-----|----------|-------|
+| `GET` | `/user/profile` | مشاهده پروفایل |
+| `PUT` | `/user/update` | ویرایش پروفایل |
+| `DELETE` | `/user/delete` | حذف کاربر |
+
+#### 📁 **مدیریت مدیا**
+
+| متد | Endpoint | توضیح |
+|-----|----------|-------|
+| `POST` | `/media/` | آپلود فایل |
+| `GET` | `/media/get-all` | لیست فایل‌ها |
+| `PUT` | `/media/:id/update` | ویرایش فایل |
+| `DELETE` | `/media/:id/delete` | حذف فایل |
+| `GET` | `/media/:id/download` | دانلود فایل |
+
+#### 👨‍💼 **مدیریت ادمین**
+
+| متد | Endpoint | مجوز | توضیح |
+|-----|----------|------|-------|
+| `GET` | `/admin/` | `user:list` | لیست همه کاربران |
+| `GET` | `/admin/:id` | `user:view` | مشاهده کاربر |
+| `PUT` | `/admin/:id/update` | `user:update` | ویرایش کاربر |
+| `DELETE` | `/admin/:id/delete` | `user:delete` | حذف کاربر |
+| `POST` | `/admin/:id/change-role` | `user:role:update` | تغییر نقش |
+| `DELETE` | `/admin/media/:id/delete` | `media:delete` | حذف مدیا |
+| `PUT` | `/admin/media/:id/update` | `media:update` | ویرایش مدیا |
+
+---
+
+## 🏗️ معماری
+
+### 📐 **Clean Architecture**
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    Presentation Layer                       │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐        │
+│  │   Handler   │  │  Middleware  │  │   Router    │        │
+│  └─────────────┘  └─────────────┘  └─────────────┘        │
+└─────────────────────────────────────────────────────────────┘
+                              │
+┌─────────────────────────────────────────────────────────────┐
+│                     Business Layer                          │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐        │
+│  │ UserService │  │MediaService │  │AdminService │        │
+│  └─────────────┘  └─────────────┘  └─────────────┘        │
+└─────────────────────────────────────────────────────────────┘
+                              │
+┌─────────────────────────────────────────────────────────────┐
+│                    Data Access Layer                        │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐        │
+│  │ Repository  │  │   Database  │  │   Models    │        │
+│  └─────────────┘  └─────────────┘  └─────────────┘        │
+└─────────────────────────────────────────────────────────────┘
 ```
 
-#### 4. به‌روزرسانی پروفایل
-```http
-PUT /user/update
-Authorization: Bearer <token>
-Content-Type: application/json
+### 🔄 **Flow Diagram**
 
-{
-  "name": "نام جدید",
-  "email": "newemail@example.com"
-}
+```mermaid
+graph TD
+    A[Client Request] --> B[Middleware]
+    B --> C[Authentication]
+    C --> D[Authorization]
+    D --> E[Handler]
+    E --> F[Service]
+    F --> G[Repository]
+    G --> H[Database]
+    H --> G
+    G --> F
+    F --> E
+    E --> I[Response]
 ```
 
-#### 5. حذف کاربر
-```http
-DELETE /user/delete
-Authorization: Bearer <token>
-```
+---
 
-## نحوه کارکرد سیستم توکن
+## 🛠️ تکنولوژی‌ها
 
-### 1. در سرویس لاگین:
-- کاربر اطلاعات ورود را ارسال می‌کند
-- سیستم پس از تایید، توکن JWT تولید می‌کند
-- توکن در پاسخ برگردانده می‌شود
+### 🎯 **Backend Framework**
+- **[Fiber](https://gofiber.io/)** - Web framework سریع و انعطاف‌پذیر
+- **[GORM](https://gorm.io/)** - ORM برای Go
+- **[PostgreSQL](https://www.postgresql.org/)** - دیتابیس رابطه‌ای
 
-### 2. در هندلر پروفایل:
-- middleware توکن را از header استخراج می‌کند
-- توکن اعتبارسنجی می‌شود
-- اطلاعات کاربر از توکن استخراج می‌شود
-- userID در context قرار می‌گیرد
-- هندلر از userID برای دریافت اطلاعات پروفایل استفاده می‌کند
+### 🔐 **امنیت**
+- **[JWT](https://jwt.io/)** - JSON Web Tokens
+- **[bcrypt](https://golang.org/x/crypto/bcrypt)** - Password hashing
+- **[CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS)** - Cross-Origin Resource Sharing
 
-## ساختار فایل‌ها
+### 📚 **مستندات**
+- **[Swagger](https://swagger.io/)** - API Documentation
+- **[Swag](https://github.com/swaggo/swag)** - Swagger generator
+
+### 🧪 **تست و Validation**
+- **[ozzo-validation](https://github.com/go-ozzo/ozzo-validation)** - Data validation
+- **[Viper](https://github.com/spf13/viper)** - Configuration management
+
+---
+
+## 📁 ساختار پروژه
 
 ```
 MediaHub/
-├── authentication/
-│   └── authservice.go      # توابع تولید و اعتبارسنجی توکن
-├── server/
-│   ├── handler/
-│   │   └── user.go         # هندلرهای API
-│   └── middleware/
-│       └── auth.go         # middleware احراز هویت
-├── service/
-│   └── userservice.go      # سرویس‌های کاربر
-└── config.yml              # تنظیمات توکن
+├── 📁 authentication/
+│   └── 🔧 authservice.go      # JWT Authentication
+├── 📁 config/
+│   └── ⚙️ config.go           # Configuration management
+├── 📁 dto/
+│   ├── 📄 media.go            # Media DTOs
+│   └── 👤 user.go             # User DTOs
+├── 📁 pkg/
+│   ├── 📁 constant/
+│   │   └── 🔧 const.go        # Constants
+│   ├── 📁 errs/
+│   │   └── ⚠️ customerror.go   # Custom errors
+│   └── 📁 seeder/
+│       └── 🌱 seeder.go       # Database seeder
+├── 📁 repository/
+│   ├── 🗄️ db.go              # Database connection
+│   ├── 📊 models.go           # Database models
+│   ├── 🔄 migrator.go         # Database migrations
+│   ├── 👤 user.go             # User repository
+│   ├── 📁 media.go            # Media repository
+│   └── 👨‍💼 admin.go           # Admin repository
+├── 📁 server/
+│   ├── 📁 userhandler/
+│   │   └── 👤 user.go         # User endpoints
+│   ├── 📁 mediahandler/
+│   │   └── 📁 media.go        # Media endpoints
+│   ├── 📁 adminhandler/
+│   │   ├── 👨‍💼 admin.go       # Admin endpoints
+│   │   └── 📁 media.go        # Admin media endpoints
+│   ├── 📁 middleware/
+│   │   ├── 🔐 auth.go         # Authentication middleware
+│   │   └── 🛡️ acl.go          # Access control middleware
+│   └── 🚀 server.go           # Server setup
+├── 📁 service/
+│   ├── 📁 userservice/
+│   │   └── 👤 userservice.go  # User business logic
+│   ├── 📁 mediaservice/
+│   │   └── 📁 mediaservice.go # Media business logic
+│   └── 📁 adminservice/
+│       └── 👨‍💼 adminservice.go # Admin business logic
+├── 📁 validator/
+│   ├── 📄 filevalidation.go   # File validation
+│   └── 👤 uservalidator.go    # User validation
+├── 📁 uploads/                # File storage
+├── 📁 docs/                   # Swagger documentation
+│   ├── 📄 docs.go
+│   ├── 📄 swagger.json
+│   └── 📄 swagger.yaml
+├── ⚙️ config.yml              # Configuration file
+├── 📄 go.mod                  # Go modules
+├── 📄 go.sum                  # Dependencies checksum
+├── 🚀 main.go                 # Application entry point
+└── 📖 README.md               # Project documentation
 ```
 
-## تنظیمات توکن
+---
 
-در فایل `config.yml`:
+## 🧪 تست
 
-```yaml
-token:
-  secretkey: "secret_key"    # کلید رمزنگاری توکن
-  expiretime: 60m           # زمان انقضای توکن
+### 🔧 **تست دستی**
+
+```bash
+# تست Swagger UI
+curl http://localhost:4000/swagger/
+
+# تست ثبت‌نام
+curl -X POST http://localhost:4000/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Test User","email":"test@example.com","password":"123456"}'
+
+# تست ورود
+curl -X POST http://localhost:4000/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"test@example.com","password":"123456"}'
+
+# تست آپلود فایل (با توکن)
+curl -X POST http://localhost:4000/media/ \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -F "file=@test.jpg" \
+  -F "title=Test File" \
+  -F "description=Test Description"
 ```
 
-## نکات امنیتی
+### 📊 **تست عملکرد**
 
-1. **کلید رمزنگاری**: از کلید قوی و پیچیده استفاده کنید
-2. **زمان انقضا**: توکن‌ها باید زمان انقضای مناسب داشته باشند
-3. **HTTPS**: در محیط تولید حتماً از HTTPS استفاده کنید
-4. **ذخیره‌سازی**: توکن‌ها را در سمت کلاینت به صورت امن ذخیره کنید 
+```bash
+# تست سرعت پاسخ
+ab -n 1000 -c 10 http://localhost:4000/swagger/
+
+# تست حافظه
+go tool pprof http://localhost:4000/debug/pprof/heap
+```
+
+---
+
+## 📝 تغییرات
+
+### 🆕 **نسخه 1.0.0** (2025-08-02)
+
+#### ✅ **اضافه شده**
+- سیستم احراز هویت JWT
+- مدیریت کاربران و نقش‌ها
+- آپلود و مدیریت فایل‌ها
+- کنترل دسترسی مبتنی بر نقش
+- مستندات Swagger کامل
+- Validation و Error handling
+- Database seeder
+
+#### 🔧 **بهبود یافته**
+- معماری Clean Architecture
+- کد تمیز و قابل نگهداری
+- امنیت پیشرفته
+- مستندات کامل
+
+#### 🐛 **رفع شده**
+- مشکلات امنیتی
+- خطاهای validation
+- مشکلات database connection
+
+---
+
+## 🤝 مشارکت
+
+ما از مشارکت شما استقبال می‌کنیم! لطفاً مراحل زیر را دنبال کنید:
+
+### 📋 **مراحل مشارکت**
+
+1. **Fork کردن پروژه**
+   ```bash
+   git clone https://github.com/yourusername/mediahub.git
+   cd mediahub
+   ```
+
+2. **ایجاد branch جدید**
+   ```bash
+   git checkout -b feature/your-feature-name
+   ```
+
+3. **اعمال تغییرات**
+   ```bash
+   # کد خود را بنویسید
+   go fmt ./...
+   go vet ./...
+   ```
+
+4. **تست کردن**
+   ```bash
+   go test ./...
+   go build -o mediahub main.go
+   ```
+
+5. **Commit کردن**
+   ```bash
+   git add .
+   git commit -m "feat: add your feature description"
+   ```
+
+6. **Push کردن**
+   ```bash
+   git push origin feature/your-feature-name
+   ```
+
+7. **ایجاد Pull Request**
+
+### 📋 **راهنمای کدنویسی**
+
+- از **نام‌گذاری فارسی** برای متغیرها استفاده کنید
+- **Comment های فارسی** اضافه کنید
+- **Error handling** مناسب پیاده‌سازی کنید
+- **Tests** برای کد جدید بنویسید
+- **Documentation** به‌روزرسانی کنید
+
+---
+
+## 📄 لایسنس
+
+این پروژه تحت لایسنس **MIT** منتشر شده است.
+
+```
+MIT License
+
+Copyright (c) 2025 MediaHub
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+---
+
+## 📞 تماس
+
+- **ایمیل**: support@mediahub.com
+- **GitHub**: [@sepehrbarikeh](https://github.com/sepehrbarikeh)
+- **وب‌سایت**: [sepehr](https://sepehr-nine.vercel.app/)
+
+---
+
+<div align="center">
+
+**با ❤️ ساخته شده با Go و Fiber**
+
+[⬆️ به بالای صفحه](#-mediahub-api)
+
+</div> 

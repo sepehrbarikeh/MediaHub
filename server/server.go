@@ -12,6 +12,7 @@ import (
 	"github.com/sepehr/mediahub/server/mediahandler"
 	"github.com/sepehr/mediahub/server/middleware"
 	"github.com/sepehr/mediahub/server/userhandler"
+	fiberSwagger "github.com/swaggo/fiber-swagger"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -25,7 +26,7 @@ type Server struct {
 	authService  authentication.Token
 }
 
-func New(config config.Server, userHandler userhandler.Handler, mediahandler mediahandler.Handler,adminhandler adminhandler.Handler, authService authentication.Token) Server {
+func New(config config.Server, userHandler userhandler.Handler, mediahandler mediahandler.Handler, adminhandler adminhandler.Handler, authService authentication.Token) Server {
 	return Server{
 		config:       config,
 		Router:       fiber.New(),
@@ -43,11 +44,19 @@ func (s Server) Serve() {
 	app.Use(recover.New())
 	app.Use(logger.New())
 
+	// Serve swagger.json file directly
+	app.Get("/swagger/doc.json", func(c *fiber.Ctx) error {
+		return c.SendFile("./docs/swagger.json")
+	})
+
+	// Swagger UI
+	app.Get("/swagger/*", fiberSwagger.WrapHandler)
+
 	authMiddleware := middleware.NewAuthMiddleware(s.authService)
 
 	s.userHandler.SetUserRoutes(app, *authMiddleware)
 	s.mediahandler.SetMediaRoutes(app, *authMiddleware)
-	s.adminhandler.SetAdminRoutes(app,*authMiddleware)
+	s.adminhandler.SetAdminRoutes(app, *authMiddleware)
 
 	log.Fatal(app.Listen(fmt.Sprintf(":%d", s.config.Port)))
 

@@ -18,7 +18,7 @@ type LoginRes struct {
 }
 
 type ProfileRes struct {
-	ID uint `json:"user_id"`
+	ID    uint   `json:"user_id"`
 	Name  string `json:"name"`
 	Email string `json:"email"`
 }
@@ -28,6 +28,12 @@ type UpdateReq struct {
 	Email string `json:"email"`
 }
 
+type User struct {
+	ID    uint   `json:"id"`
+	Name  string `json:"name"`
+	Email string `json:"email"`
+	Role  string `json:"role"`
+}
 
 type ChangeRole struct {
 	RoleID uint `json:"role_id"`

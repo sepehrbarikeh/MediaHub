@@ -34,6 +34,20 @@ func (h Handler) SetMediaRoutes(app *fiber.App, authMiddleware middleware.AuthMi
 	mediaGroup.Get("/:id/download", h.Download)
 }
 
+// @Summary آپلود فایل
+// @Description آپلود فایل مدیا
+// @Tags Media
+// @Accept multipart/form-data
+// @Produce json
+// @Security BearerAuth
+// @Param title formData string true "عنوان فایل"
+// @Param description formData string false "توضیحات فایل"
+// @Param file formData file true "فایل"
+// @Success 201 {object} map[string]interface{}
+// @Failure 400 {object} map[string]interface{}
+// @Failure 401 {object} map[string]interface{}
+// @Failure 422 {object} map[string]interface{}
+// @Router /media/ [post]
 func (h Handler) Upload(c *fiber.Ctx) error {
 	userID := c.Locals("userID").(uint)
 	title := c.FormValue("title")
@@ -91,6 +105,16 @@ func (h Handler) Upload(c *fiber.Ctx) error {
 	return c.SendStatus(fiber.StatusCreated)
 }
 
+// @Summary لیست فایل‌ها
+// @Description دریافت لیست تمام فایل‌های کاربر
+// @Tags Media
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {array} dto.Media
+// @Failure 400 {object} map[string]interface{}
+// @Failure 401 {object} map[string]interface{}
+// @Router /media/get-all [get]
 func (h Handler) GetAll(c *fiber.Ctx) error {
 	userID := c.Locals("userID").(uint)
 
@@ -108,6 +132,20 @@ func (h Handler) GetAll(c *fiber.Ctx) error {
 	return c.JSON(media)
 }
 
+// @Summary ویرایش فایل
+// @Description ویرایش اطلاعات فایل مدیا
+// @Tags Media
+// @Accept multipart/form-data
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "شناسه فایل"
+// @Param title formData string true "عنوان فایل"
+// @Param description formData string false "توضیحات فایل"
+// @Param file formData file true "فایل"
+// @Success 200 {object} map[string]interface{}
+// @Failure 400 {object} map[string]interface{}
+// @Failure 401 {object} map[string]interface{}
+// @Router /media/{id}/update [put]
 func (h Handler) Update(c *fiber.Ctx) error {
 	id := c.Params("id")
 	userID := c.Locals("userID").(uint)
@@ -141,6 +179,17 @@ func (h Handler) Update(c *fiber.Ctx) error {
 	})
 }
 
+// @Summary حذف فایل
+// @Description حذف فایل مدیا
+// @Tags Media
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "شناسه فایل"
+// @Success 200 {object} map[string]interface{}
+// @Failure 400 {object} map[string]interface{}
+// @Failure 401 {object} map[string]interface{}
+// @Router /media/{id}/delete [delete]
 func (h Handler) Delete(c *fiber.Ctx) error {
 	id := c.Params("id")
 	userID := c.Locals("userID").(uint)
@@ -162,6 +211,17 @@ func (h Handler) Delete(c *fiber.Ctx) error {
 	})
 }
 
+// @Summary دانلود فایل
+// @Description دانلود فایل مدیا
+// @Tags Media
+// @Accept json
+// @Produce octet-stream
+// @Security BearerAuth
+// @Param id path string true "شناسه فایل"
+// @Success 200 {file} file
+// @Failure 400 {object} map[string]interface{}
+// @Failure 401 {object} map[string]interface{}
+// @Router /media/{id}/download [get]
 func (h Handler) Download(c *fiber.Ctx) error {
 	medID := c.Params("id")
 	userID := c.Locals("userID").(uint)
@@ -178,7 +238,7 @@ func (h Handler) Download(c *fiber.Ctx) error {
 		}
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"error": err.Error(),
-		}) 
+		})
 	}
 
 	return c.SendFile(file.FilePath)

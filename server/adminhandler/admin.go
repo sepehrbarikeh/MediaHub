@@ -34,10 +34,21 @@ func (h Handler) SetAdminRoutes(app *fiber.App, authMiddleware middleware.AuthMi
 	adminGroup.Put("/:id/update", h.acl.CheckPermission(constant.PermUserUpdate), h.UpdateUser)
 	adminGroup.Delete("/:id/delete", h.acl.CheckPermission(constant.PermUserDelete), h.DeleteUser)
 	adminGroup.Post("/:id/change-role", h.acl.CheckPermission(constant.PermUserRoleUpdate), h.ChangeRole)
-	adminGroup.Delete("/media/:id/delete",h.acl.CheckPermission(constant.PermMediaDelete),h.DeleteMedia)
-	adminGroup.Put("/media/:id/update",h.acl.CheckPermission(constant.PermMediaUpdate),h.UpdateMedia)
+	adminGroup.Delete("/media/:id/delete", h.acl.CheckPermission(constant.PermMediaDelete), h.DeleteMedia)
+	adminGroup.Put("/media/:id/update", h.acl.CheckPermission(constant.PermMediaUpdate), h.UpdateMedia)
 }
 
+// @Summary لیست همه کاربران
+// @Description دریافت لیست تمام کاربران (نیاز به مجوز user:list)
+// @Tags Admin
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {array} dto.User
+// @Failure 400 {object} map[string]interface{}
+// @Failure 401 {object} map[string]interface{}
+// @Failure 403 {object} map[string]interface{}
+// @Router /admin/ [get]
 func (h Handler) AllUsers(c *fiber.Ctx) error {
 	users, err := h.adminSvc.AllUsers()
 	if err != nil {
@@ -54,6 +65,18 @@ func (h Handler) AllUsers(c *fiber.Ctx) error {
 	return c.JSON(users)
 }
 
+// @Summary مشاهده کاربر
+// @Description مشاهده اطلاعات کاربر خاص (نیاز به مجوز user:view)
+// @Tags Admin
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "شناسه کاربر"
+// @Success 200 {object} dto.User
+// @Failure 400 {object} map[string]interface{}
+// @Failure 401 {object} map[string]interface{}
+// @Failure 403 {object} map[string]interface{}
+// @Router /admin/{id} [get]
 func (h Handler) GetUser(c *fiber.Ctx) error {
 	userID := c.Params("id")
 
@@ -71,6 +94,19 @@ func (h Handler) GetUser(c *fiber.Ctx) error {
 	return c.JSON(user)
 }
 
+// @Summary ویرایش کاربر
+// @Description ویرایش اطلاعات کاربر (نیاز به مجوز user:update)
+// @Tags Admin
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "شناسه کاربر"
+// @Param user body dto.UpdateReq true "اطلاعات ویرایش"
+// @Success 200 {object} map[string]interface{}
+// @Failure 400 {object} map[string]interface{}
+// @Failure 401 {object} map[string]interface{}
+// @Failure 403 {object} map[string]interface{}
+// @Router /admin/{id}/update [put]
 func (h Handler) UpdateUser(c *fiber.Ctx) error {
 	user := dto.UpdateReq{}
 	userId := c.Params("id")
@@ -108,6 +144,18 @@ func (h Handler) UpdateUser(c *fiber.Ctx) error {
 	})
 }
 
+// @Summary حذف کاربر
+// @Description حذف کاربر (نیاز به مجوز user:delete)
+// @Tags Admin
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "شناسه کاربر"
+// @Success 200 {object} map[string]interface{}
+// @Failure 400 {object} map[string]interface{}
+// @Failure 401 {object} map[string]interface{}
+// @Failure 403 {object} map[string]interface{}
+// @Router /admin/{id}/delete [delete]
 func (h Handler) DeleteUser(c *fiber.Ctx) error {
 	id := c.Params("id")
 	user, err := strconv.Atoi(id)
@@ -136,6 +184,19 @@ func (h Handler) DeleteUser(c *fiber.Ctx) error {
 	})
 }
 
+// @Summary تغییر نقش کاربر
+// @Description تغییر نقش کاربر (نیاز به مجوز user:role:update)
+// @Tags Admin
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "شناسه کاربر"
+// @Param role body dto.ChangeRole true "شناسه نقش جدید"
+// @Success 200 {object} map[string]interface{}
+// @Failure 400 {object} map[string]interface{}
+// @Failure 401 {object} map[string]interface{}
+// @Failure 403 {object} map[string]interface{}
+// @Router /admin/{id}/change-role [post]
 func (h Handler) ChangeRole(c *fiber.Ctx) error {
 	id := c.Params("id")
 	role := dto.ChangeRole{}
@@ -146,7 +207,7 @@ func (h Handler) ChangeRole(c *fiber.Ctx) error {
 		})
 	}
 
-	fmt.Println(id,role)
+	fmt.Println(id, role)
 
 	err = h.adminSvc.ChangeRole(id, role.RoleID)
 	var appErr *errs.AppError
